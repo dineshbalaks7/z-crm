@@ -9,6 +9,9 @@ venv/
 
 # Environment & Secrets
 .env
+.env.local
+.env.*.local
+.neon
 *.pem
 *.key
 

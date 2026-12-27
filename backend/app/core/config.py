@@ -3,11 +3,16 @@ from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
 class Settings(BaseSettings):
-    model_config = SettingsConfigDict(env_file=".env", extra="ignore", case_sensitive=False)
+    model_config = SettingsConfigDict(
+        env_file=(".env", "../.env.local"),
+        extra="ignore",
+        case_sensitive=False,
+    )
 
     app_name: str = "Z-CRM"
     app_env: str = "development"
     database_url: str = "sqlite:///./data/z_crm.db"
+    database_url_unpooled: str = ""
     jwt_secret_key: str = "dev-z-crm-secret-override-in-production"
     jwt_algorithm: str = "HS256"
     jwt_expire_minutes: int = 480

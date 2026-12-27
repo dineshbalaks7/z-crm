@@ -6,7 +6,7 @@ import random
 from datetime import datetime, timedelta, timezone
 
 from app.core.config import get_settings
-from app.core.db import Base, SessionLocal, engine
+from app.core.db import Base, SessionLocal, _make_engine, engine
 from app.core.security import hash_password
 from app.models import (
     AuditLog,
@@ -34,8 +34,15 @@ Q_STATUSES = ["Draft", "Sent", "Accepted", "Rejected"]
 
 
 def seed_database(force: bool = False) -> None:
-    Base.metadata.create_all(bind=engine)
     cfg = get_settings()
+    if cfg.database_url_unpooled and cfg.database_url_unpooled.strip():
+        ddl_engine = _make_engine(cfg.database_url_unpooled)
+        try:
+            Base.metadata.create_all(bind=ddl_engine)
+        finally:
+            ddl_engine.dispose()
+    else:
+        Base.metadata.create_all(bind=engine)
     rng = random.Random(42)
     now = datetime.now(timezone.utc)
 
